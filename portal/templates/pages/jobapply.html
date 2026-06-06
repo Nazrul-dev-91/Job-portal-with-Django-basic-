@@ -1,0 +1,33 @@
+{% extends "base/home.html" %} 
+{% block title %}Application Status{% endblock %}
+{% block content %}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+  <div class="card shadow-lg p-5 text-center bg-white border-0" style="width: 100%; max-width: 500px; rounded: 15px;">
+    
+    <div class="mb-4">
+      <svg xmlns="http://w3.org" width="72" height="72" fill="#198754" class="bi bi-check-circle-fill animate__animated animate__bounceIn" viewBox="0 0 16 16">
+        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+      </svg>
+    </div>
+
+    <h3 class="text-success mb-2 font-weight-bold">Application Submitted!</h3>
+    <p class="text-muted mb-4">
+      Thank you for applying. Your profile and resume have been successfully forwarded to the recruiter.
+    </p>
+
+    <hr class="my-4 text-secondary opacity-25">
+
+    <div class="d-grid gap-2">
+      <a href="{% url 'application' %}" class="btn btn-primary btn-lg w-100 py-2" style="font-size: 1rem;">
+        📁 View My Applications
+      </a>
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary w-100 py-2" style="font-size: 1rem;">
+        🔍 Browse More Jobs
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

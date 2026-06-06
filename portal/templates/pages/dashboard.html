@@ -1,0 +1,86 @@
+{% extends "base/home.html" %} 
+{% block title %}Dashboard - Job Portal{% endblock %}
+{% block content %}
+
+<div class="container mt-2">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Available Job Openings</h2>
+    {% if user.is_authenticated and user.user_types == 'recruiter' %}
+      <a href="{% url 'post' %}" class="btn btn-success">Post a New Job</a>
+    {% endif %}
+  </div>
+
+  <div class="card p-4 shadow-sm mb-4 bg-light">
+    <form method="get" action="{% url 'dashboard' %}" class="row g-2">
+      <div class="col-md-9">
+        <input type="text" name="query" class="form-control" placeholder="Search by Job Title, Skill Name (e.g., Python, Django), or Job Type..." value="{{ request.GET.query }}">
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Search Jobs</button>
+      </div>
+    </form>
+    {% if request.GET.query %}
+      <div class="mt-2 text-muted">
+        Showing results for: <strong>"{{ request.GET.query }}"</strong> | <a href="{% url 'dashboard' %}" class="text-decoration-none">Clear Search</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <h4 class="mb-3 text-secondary">Latest Job Posts</h4>
+  <div class="row">
+    {% for job in data %}
+      <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">
+              <a href="{% url 'view' job.id %}" class="text-primary text-decoration-none font-weight-bold">{{ job.title }}</a>
+            </h5>
+            <h6 class="card-subtitle mb-2 text-muted">{{ job.company }}</h6>
+            
+            <div class="mb-3">
+              <span class="badge bg-info text-dark text-capitalize">{{ job.job_type }}</span>
+              <span class="badge bg-secondary">Openings: {{ job.number_of_openings }}</span>
+              <span class="badge bg-light text-dark text-muted">Salary: {{ job.salary }}</span>
+            </div>
+
+            <p class="card-text text-muted flex-grow-1">
+              {{ job.short_description|truncatechars:120 }}
+            </p>
+
+            {% if job.skills_set.all %}
+              <div class="mb-3">
+                <small class="text-muted d-block mb-1"><strong>Required Skills:</strong></small>
+                {% for skill in job.skills_set.all %}
+                  <a href="{% url 'dashboard' %}?query={{ skill.name }}" class="badge bg-outline-primary text-primary border border-primary text-decoration-none me-1 mb-1">
+                    {{ skill.name }}
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+              <small class="text-danger">Deadline: {{ job.deadline|date:"M d, Y" }}</small>
+              <div class="btn-group">
+                <a href="{% url 'view' job.id %}" class="btn btn-sm btn-outline-secondary">View Details</a>
+                
+                {% if user.is_authenticated and user.user_types == 'recruiter' and job.user.user == user %}
+                  <a href="{% url 'edit' job.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                  <a href="{% url 'applicant' job.id %}" class="btn btn-sm btn-outline-info">Applicants</a>
+                {% endif %}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-info text-center py-4" role="alert">
+          💡 No jobs found matching your search or no active postings available right now.
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

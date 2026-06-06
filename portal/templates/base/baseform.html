@@ -1,0 +1,40 @@
+{% extends "base/home.html" %} 
+{% block title %}{{ title|default:form_title }}{% endblock %}
+{% block content %}
+<div class="container col-md-6 mt-4">
+  <h3>{{ title|default:form_title }}</h3>
+  <form method="post" enctype="multipart/form-data" class="mb-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-primary">{{ btn }}</button>
+  </form>
+
+  {% if skills %}
+    <hr class="my-4">
+    <h4>Existing Skills List</h4>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped mt-3">
+        <thead class="table-dark">
+          <tr>
+            <th>Skill Name</th>
+            <th class="text-center" style="width: 150px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for skill in skills %}
+            <tr>
+              <td class="align-middle">{{ skill.name }}</td>
+              <td class="text-center">
+                <a href="{% url 'skill_delete' skill.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this skill?');">
+                  Delete
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

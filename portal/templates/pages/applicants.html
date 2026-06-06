@@ -1,0 +1,99 @@
+{% extends "base/home.html" %} 
+{% block title %}Applicants for {{ job.title }}{% endblock %}
+{% block content %}
+
+<div class="container mt-2">
+  <div class="card p-4 shadow-sm mb-4 bg-light border-0">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Applicants</li>
+      </ol>
+    </nav>
+    <h2>Applicants List</h2>
+    <h5 class="text-muted">Job Title: <span class="text-primary">{{ job.title }}</span></h5>
+    <p class="mb-0 text-secondary">Total Applications Received: <strong>{{ applicants.count }}</strong></p>
+  </div>
+
+  <div class="card shadow-sm border-0 bg-white p-3">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th scope="col" style="width: 80px;">Profile</th>
+            <th scope="col">Candidate Name</th>
+            <th scope="col">Contact Info</th>
+            <th scope="col">Skills</th>
+            <th scope="col" class="text-center">Resume / CV</th>
+            <th scope="col" class="text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for applicant in applicants %}
+            <tr>
+              <td>
+                {% if applicant.job_seeker.profile %}
+                  <img src="{{ applicant.job_seeker.profile.url }}" alt="Profile" class="rounded-circle border" style="width: 50px; height: 50px; object-fit: cover;">
+                {% else %}
+                  <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center border" style="width: 50px; height: 50px; font-size: 0.8rem;">
+                    No Pic
+                  </div>
+                {% endif %}
+              </td>
+
+              <td>
+                <h6 class="mb-0">{{ applicant.job_seeker.name|default:"Unknown Seeker" }}</h6>
+                <small class="text-muted">{{ applicant.job_seeker.address|default:"Address not provided" }}</small>
+              </td>
+
+              <td>
+                <div class="small"><strong>Email:</strong> {{ applicant.job_seeker.email|default:"N/A" }}</div>
+                <div class="small"><strong>Phone:</strong> {{ applicant.job_seeker.contact|default:"N/A" }}</div>
+              </td>
+
+              <td>
+                {% for skill in applicant.job_seeker.skills_set.all %}
+                  <span class="badge bg-light text-primary border border-primary me-1 mb-1">{{ skill.name }}</span>
+                {% empty %}
+                  <span class="text-muted small">No skills added</span>
+                {% endfor %}
+              </td>
+
+              <td class="text-center">
+                {% if applicant.job_seeker.resume %}
+                  <a href="{{ applicant.job_seeker.resume.url }}" class="btn btn-sm btn-outline-success px-3" target="_blank" download>
+                    📥 Download CV
+                  </a>
+                {% else %}
+                  <span class="badge bg-light text-danger border border-danger">No Resume Uploaded</span>
+                {% endif %}
+              </td>
+
+              <!-- আপনার তৈরি করা চমৎকার ডাইনামিক ড্রপডাউন স্ট্যাটাস ফর্ম -->
+              <td class="text-center" style="min-width: 160px;">
+                <form method="post" action="{% url 'change_status' applicant.id %}" class="d-flex align-items-center gap-1">
+                  {% csrf_token %}
+                  <select name="status" class="form-select form-select-sm text-capitalize" onchange="this.form.submit()">
+                    <option value="pending" {% if applicant.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="short listed" {% if applicant.status == 'short listed' %}selected{% endif %}>Short Listed</option>
+                    <option value="hired" {% if applicant.status == 'hired' %}selected{% endif %}>Hired</option>
+                    <option value="confirmed" {% if applicant.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                  </select>
+                </form>
+              </td>
+
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if not applicants %}
+      <div class="alert alert-info text-center py-5 my-2" role="alert">
+        📋 No one has applied for this job post yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

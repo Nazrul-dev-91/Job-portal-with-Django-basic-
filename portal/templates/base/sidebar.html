@@ -1,0 +1,17 @@
+<div class="d-flex flex-column p-3"> 
+    <h5>Quick Links</h5> 
+    <ul class="nav flex-column"> 
+        <li><a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a></li> 
+        
+        {% if user.is_authenticated and user.user_types == 'recruiter' %} 
+            <li><a href="{% url 'recruiter' %}" class="nav-link">Recruiter Profile</a></li> 
+            <li><a href="{% url 'post' %}" class="nav-link">Post Job</a></li> <!-- jobpost পরিবর্তন করে post করা হলো -->
+            <li><a href="{% url 'skill' %}" class="nav-link">Manage Skills</a></li> <!-- category_manage পরিবর্তন করে skill করা হলো -->
+        {% endif %} 
+        
+        {% if user.is_authenticated and user.user_types == 'seeker' %} 
+            <li><a href="{% url 'seeker' %}" class="nav-link">Seeker Profile</a></li> 
+            <li><a href="{% url 'application' %}" class="nav-link">My Applications</a></li> 
+        {% endif %} 
+    </ul> 
+</div>

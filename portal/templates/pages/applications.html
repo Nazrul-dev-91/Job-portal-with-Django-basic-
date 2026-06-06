@@ -1,0 +1,63 @@
+{% extends "base/home.html" %} 
+{% block title %}My Applications{% endblock %}
+{% block content %}
+
+<div class="container mt-2">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Job Applications</h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-primary btn-sm">Find More Jobs</a>
+  </div>
+
+  <div class="card shadow-sm border-0 bg-white p-3">
+    <div class="table-responsive">
+      <table class="table table-hover table-striped align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th scope="col" style="color: #5992ff;">Applied Job</th> 
+            <th scope="col" style="color: #5992ff;">Candidate</th>
+            <th scope="col" class="text-center" style="color: #ff6b6b;">Status</th> 
+            <th scope="col" class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td>
+                <strong>
+                  <a href="{% url 'view' app.job.id %}" class="text-decoration-none text-dark">{{ app.job.title }}</a>
+                </strong>
+                <br>
+                <small class="text-muted">{{ app.job.company }}</small>
+              </td>
+              <td class="text-secondary">{{ app.job_seeker.name|default:user.username }}</td>
+              <td class="text-center">
+                {% if app.status == 'pending' %}
+                  <span class="badge bg-warning text-dark text-capitalize px-3 py-1.5">{{ app.status }}</span>
+                {% elif app.status == 'short listed' %}
+                  <span class="badge bg-info text-dark text-capitalize px-3 py-1.5">{{ app.status }}</span>
+                {% elif app.status == 'hired' %}
+                  <span class="badge bg-success text-capitalize px-3 py-1.5">{{ app.status }}</span>
+                {% else %}
+                  <span class="badge bg-secondary text-capitalize px-3 py-1.5">{{ app.status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                <a href="{% url 'view' app.job.id %}" class="btn btn-sm btn-outline-secondary">
+                  View Job
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if not applications %}
+      <div class="alert alert-info text-center py-4 my-2" role="alert">
+        📋 You haven't applied for any jobs yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
